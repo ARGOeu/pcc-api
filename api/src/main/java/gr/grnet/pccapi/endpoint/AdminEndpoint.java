@@ -241,7 +241,6 @@ public class AdminEndpoint {
     @Path("/statistics")
     @Produces(MediaType.APPLICATION_JSON)
     @SecuredEndpoint
-
     public Response getStatisticsRequest() {
 
         var statistics = statisticsService.getStatistics();
@@ -249,13 +248,13 @@ public class AdminEndpoint {
         return Response.ok().entity(statistics).build();
     }
     @Tag(name="Admin")
-    @Operation(summary = "Update prefix request's status")
+    @Operation(summary = "Update prefix request's status",
+            description = "Updates the status of an existing prefix request and returns the updated request details.")
     @APIResponse(
             responseCode = "200",
             description = "Prefix request status updated",
             content = @Content(schema = @Schema(
                     implementation = PrefixRequestResponse.class)))
-
     @APIResponse(
             responseCode = "401",
             description = "User has not been authenticated.",
@@ -286,7 +285,8 @@ public class AdminEndpoint {
     }
 
     @Tag(name = "Admin")
-    @Operation(summary = "Update prefix request's provider")
+    @Operation(summary = "Update prefix request's provider",
+            description = "Assigns a provider to an existing prefix request and returns the updated request details.")
     @APIResponse(
             responseCode = "200",
             description = "Prefix request provider updated",
@@ -311,12 +311,12 @@ public class AdminEndpoint {
                     implementation = InformativeResponse.class)))
     @PATCH
     @Path("/prefix-requests/{id}/assign-provider")
+    @SecuredEndpoint
     public Response assignProvider(
             @PathParam("id") Integer id,
             @NotNull @Valid AssignProviderDto dto) {
 
-        PrefixRequestResponse response =
-                prefixRequestService.assignProvider(id, dto.getProviderId(),utility.getUserUniqueIdentifier());
+        var response = prefixRequestService.assignProvider(id, dto.getProviderId(),utility.getUserUniqueIdentifier());
 
         return Response.ok(response).build();
     }
