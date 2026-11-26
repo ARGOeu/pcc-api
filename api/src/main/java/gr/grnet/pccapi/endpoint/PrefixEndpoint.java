@@ -5,10 +5,12 @@ import gr.grnet.pccapi.dto.pagination.PageResource;
 import gr.grnet.pccapi.dto.prefix.PartialPrefixDto;
 import gr.grnet.pccapi.dto.prefix.PrefixRequestDto;
 import gr.grnet.pccapi.dto.prefix.PrefixResponseDto;
+import gr.grnet.pccapi.dto.prefix.PrefixSummaryDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsRequestDto;
 import gr.grnet.pccapi.enums.resources.PrefixResource;
 import gr.grnet.pccapi.enums.resources.ProviderResource;
+import gr.grnet.pccapi.service.PisiService;
 import gr.grnet.pccapi.service.PrefixService;
 import gr.grnet.pccapi.service.StatisticsService;
 import io.quarkus.security.Authenticated;
@@ -59,6 +61,9 @@ public class PrefixEndpoint {
 
     @Inject
     StatisticsService statisticsService;
+
+    @Inject
+    PisiService pisiService;
 
     @Operation(summary = "Create prefix",
             description = "Creates a new prefix in the PID Central Catalogue and associates it with the specified provider.")
@@ -635,4 +640,5 @@ public class PrefixEndpoint {
             this.content = content;
         }
     }
+
 }
