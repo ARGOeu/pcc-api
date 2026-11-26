@@ -81,7 +81,7 @@ According to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), the `Unre
 - [#124](https://github.com/ARGOeu/pcc-api/pull/124) PCC-233 Add status as filter to prefix request lists
 - [#125](https://github.com/ARGOeu/pcc-api/pull/125) PCC-236: Add statistics value for each prefix
 - [#126](https://github.com/ARGOeu/pcc-api/pull/126) PCC-235: Add monitored true flag to a prefix
-
+- [#134](https://github.com/ARGOeu/pcc-api/pull/134)PCC-251 Implement Prefix Information Service Integration
 ### Changed
 
 - [#14](https://github.com/ARGOeu/pcc-api/pull/14) PCC-16 Update Swagger properties
@@ -111,3 +111,4 @@ According to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), the `Unre
 - [#123](https://github.com/ARGOeu/pcc-api/pull/123) PCC-232: [API] – Fix Provider Logo Serving and Removal
 - [#127](https://github.com/ARGOeu/pcc-api/pull/127) PCC-238: [API] Verify Compatibility with quarkus-auth MongoDB Changes
 - [#131](https://github.com/ARGOeu/pcc-api/pull/131) PCC-246 Check GET prefix-request/{id} authorization
+- [#132](https://github.com/ARGOeu/pcc-api/pull/132) PCC-245 [API] Improve invitation functionality, Prefix Request documentation and dev authorization initialization

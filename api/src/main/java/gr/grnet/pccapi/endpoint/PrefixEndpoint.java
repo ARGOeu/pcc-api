@@ -5,10 +5,12 @@ import gr.grnet.pccapi.dto.pagination.PageResource;
 import gr.grnet.pccapi.dto.prefix.PartialPrefixDto;
 import gr.grnet.pccapi.dto.prefix.PrefixRequestDto;
 import gr.grnet.pccapi.dto.prefix.PrefixResponseDto;
+import gr.grnet.pccapi.dto.prefix.PrefixSummaryDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsRequestDto;
 import gr.grnet.pccapi.enums.resources.PrefixResource;
 import gr.grnet.pccapi.enums.resources.ProviderResource;
+import gr.grnet.pccapi.service.PisiService;
 import gr.grnet.pccapi.service.PrefixService;
 import gr.grnet.pccapi.service.StatisticsService;
 import io.quarkus.security.Authenticated;
@@ -59,6 +61,9 @@ public class PrefixEndpoint {
 
     @Inject
     StatisticsService statisticsService;
+
+    @Inject
+    PisiService pisiService;
 
     @Operation(summary = "Create prefix",
             description = "Creates a new prefix in the PID Central Catalogue and associates it with the specified provider.")
@@ -635,4 +640,60 @@ public class PrefixEndpoint {
             this.content = content;
         }
     }
+
+    @Operation(summary = "Get prefix summary by PISI",
+            description = "Retrieves the details of a specific prefix as retrieved from PISI")
+    @APIResponse(
+            responseCode = "200",
+            description = "Prefix found",
+            content = @Content(schema = @Schema(
+                    implementation = PrefixSummaryDto.class)))
+    @APIResponse(
+            responseCode = "401",
+            description = "User has not been authenticated.",
+            content = @Content(schema = @Schema(
+                    type = SchemaType.OBJECT,
+                    implementation = InformativeResponse.class)))
+    @APIResponse(
+            responseCode = "403",
+            description = "Not permitted.",
+            content = @Content(schema = @Schema(
+                    type = SchemaType.OBJECT,
+                    implementation = InformativeResponse.class)))
+    @APIResponse(
+            responseCode = "404",
+            description = "Prefix not found.",
+            content = @Content(schema = @Schema(
+                    type = SchemaType.OBJECT,
+                    implementation = InformativeResponse.class)))
+    @APIResponse(
+            responseCode = "500",
+            description = "Internal Server Error",
+            content = @Content(schema = @Schema(
+                    implementation = InformativeResponse.class)))
+    @GET
+    @Path("/{prefix-id}/pisi-summary")
+    @SecuredEndpoint(
+            params = {
+                    @ParamRef(
+                            param = "id",
+                            type = ParamType.PATH,
+                            referTo = ProviderResource.class
+                    ),
+                    @ParamRef(
+                            param = "prefix-id",
+                            type = ParamType.PATH,
+                            referTo = PrefixResource.class
+                    )
+            },
+            scope = {Scope.ALL, Scope.MINE}
+    )
+    public Response getSummaryById(
+            @PathParam("id") Integer id,
+            @PathParam("prefix-id") Integer prefixId) {
+
+        return Response.ok(pisiService.getPrefixSummary( prefixId)).build();
+    }
+
+
 }
