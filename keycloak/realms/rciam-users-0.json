@@ -7,8 +7,9 @@
     "lastName" : "Last1",
     "email" : "user1@example.com",
     "emailVerified" : true,
-    "attributes" : {
-      "voperson_id" : [ "user1" ]
+    "attributes": {
+      "voperson_id": ["user1"],
+      "uid": ["user1"]
     },
     "enabled" : true,
     "createdTimestamp" : 1781012630576,
@@ -39,7 +40,8 @@
     "enabled" : true,
     "createdTimestamp" : 1781012671984,
     "attributes" : {
-      "voperson_id" : [ "user2" ]
+      "voperson_id" : [ "user2" ],
+      "uid": ["user2"]
     },
     "totp" : false,
     "credentials" : [ {
@@ -64,8 +66,9 @@
     "emailVerified" : true,
     "enabled" : true,
     "attributes" : {
-      "voperson_id" : [ "user3" ]
-    },
+      "voperson_id" : [ "user3" ],
+      "uid": ["user1"]
+  },
     "createdTimestamp" : 1781012694030,
     "totp" : false,
     "credentials" : [ {
@@ -128,8 +131,9 @@
       "emailVerified" : false,
       "attributes" : {
         "localEntitlements" : [ "urn:rciam.example.org:group:pcc-api:role=super_admin" ],
-        "voperson_id" : [ "admin" ]
-      },
+        "voperson_id" : [ "admin" ],
+        "uid": ["admin"]
+    },
       "enabled" : true,
       "createdTimestamp" : 1775168075477,
       "totp" : false,
