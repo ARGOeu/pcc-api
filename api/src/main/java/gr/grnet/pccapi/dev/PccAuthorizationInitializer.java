@@ -1,6 +1,11 @@
 package gr.grnet.pccapi.dev;
 
+import gr.grnet.pccapi.dto.prefix.PrefixRequestDto;
+import gr.grnet.pccapi.enums.resources.PrefixResource;
 import gr.grnet.pccapi.enums.resources.ProviderResource;
+import gr.grnet.pccapi.repository.PrefixRepository;
+import gr.grnet.pccapi.service.PrefixService;
+import gr.grnet.pccapi.service.ProviderService;
 import io.quarkus.arc.profile.IfBuildProfile;
 import io.quarkus.logging.Log;
 import io.quarkus.runtime.StartupEvent;
@@ -28,6 +33,12 @@ public class PccAuthorizationInitializer {
     @Inject
     RoleEndpointService roleEndpointService;
 
+    @Inject
+    PrefixService prefixService;
+
+    @Inject
+    PrefixRepository prefixRepository;
+
     void onStart(@Observes StartupEvent event) {
 
         Log.info("Initializing PCC authorization data (dev mode)...");
@@ -53,6 +64,10 @@ public class PccAuthorizationInitializer {
                     "Role with member rights in service"
             );
 
+            // Register application members.
+            registerMember("user1");
+            registerMember("user2");
+
             // Assign user1 as provider_admin for Provider 1.
             var roleAssignment = new AssignRoleRequest();
             roleAssignment.apiResource = ProviderResource.PROVIDER.resourceName();
@@ -61,6 +76,19 @@ public class PccAuthorizationInitializer {
             roleAssignment.username = "user1";
 
             resourceAuthorizationService.assignRoleToUser(roleAssignment);
+
+
+            // Create development Prefix.
+            var prefixId = getOrCreatePrefixId("21.T15999", 1);
+
+            // Assign user2 as prefix_admin.
+            var prefixRoleAssignment = new AssignRoleRequest();
+            prefixRoleAssignment.apiResource = PrefixResource.PREFIX.resourceName();
+            prefixRoleAssignment.resourceId = String.valueOf(prefixId);
+            prefixRoleAssignment.role = "prefix_admin";
+            prefixRoleAssignment.username = "user2";
+
+            resourceAuthorizationService.assignRoleToUser(prefixRoleAssignment);
 
             // members: exported endpoint assignments.
             assignEndpoints(memberRole, List.of(
@@ -229,6 +257,33 @@ public class PccAuthorizationInitializer {
                 .id;
     }
 
+    private Integer getOrCreatePrefixId(String name, Integer providerId) {
+
+        var existing = prefixRepository.findByNameAndProviderId(
+                name, providerId);
+
+        if (existing.isPresent()) {
+            return existing.get().id;
+        }
+
+        var request = new PrefixRequestDto()
+                .setName(name)
+                .setProviderId(providerId)
+                .setOwner("GRNET")
+                .setUsedBy("GRNET")
+                .setContactName("Test Contact")
+                .setContactEmail("contact@example.org")
+                .setServiceName("B2HANDLE")
+                .setStatus(0)
+                .setResolvable(true);
+
+        prefixService.create(request);
+
+        return prefixRepository.findByNameAndProviderId(name, providerId)
+                .orElseThrow()
+                .id;
+    }
+
     private void assignEndpoints(String roleId, List<SecuredEndpointAssignment> assignments) {
 
         var request = new SecuredEndpointPerRoleRequest();
@@ -244,5 +299,14 @@ public class PccAuthorizationInitializer {
         assignment.setScope(scope);
 
         return assignment;
+    }
+
+    private void registerMember(String username) {
+
+        var request = new AssignRoleRequest();
+        request.username = username;
+        request.role = "members";
+
+        resourceAuthorizationService.assignRoleToUser(request);
     }
 }
