@@ -112,3 +112,4 @@ According to [Keep a Changelog](https://keepachangelog.com/en/1.0.0/), the `Unre
 - [#127](https://github.com/ARGOeu/pcc-api/pull/127) PCC-238: [API] Verify Compatibility with quarkus-auth MongoDB Changes
 - [#131](https://github.com/ARGOeu/pcc-api/pull/131) PCC-246 Check GET prefix-request/{id} authorization
 - [#132](https://github.com/ARGOeu/pcc-api/pull/132) PCC-245 [API] Improve invitation functionality, Prefix Request documentation and dev authorization initialization
+- [#136](https://github.com/ARGOeu/pcc-api/pull/136) PCC-253 [API] Make run-entitlements init script rerunnable- #136
