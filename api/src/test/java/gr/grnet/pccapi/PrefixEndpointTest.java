@@ -764,6 +764,7 @@ public class PrefixEndpointTest extends KeycloakTest {
     statisticsDto.unresolvableCount = 1;
     statisticsDto.uncheckedCount = 8;
 
+
     Mockito.when(statisticsService.setPrefixStatistics(anyInt(),anyInt(), any()))
             .thenReturn(statisticsDto);
 
