@@ -105,8 +105,7 @@ public class GroupManagementService {
                         .orElse(resourceId);
 
             case "Prefix":
-                return prefixRepository
-                        .findByIdOptional(Integer.valueOf(resourceId))
+                return prefixRepository.findByIdOptional(Integer.valueOf(resourceId))
                         .map(prefix -> prefix.name)
                         .orElse(resourceId);
 
@@ -293,6 +292,23 @@ public class GroupManagementService {
         return preferredName != null && !preferredName.isBlank()
                 ? preferredName
                 : role;
+    }
+
+    /**
+     * Returns a paginated list of members assigned to the specified
+     * API resource.
+     *
+     * @param resource the API resource type
+     * @param resourceId the resource identifier
+     * @param search optional search filter
+     * @param page zero-based page index
+     * @param size page size
+     * @param uriInfo request context for pagination links
+     * @return paginated list of resource members
+     */
+    public PageResource<GroupUserResponse> getResourceMembers(String resource, String resourceId, String search, int page, int size, UriInfo uriInfo) {
+
+        return oidcResourceAuthorizationService.getAllMembersByPageAndSize(page, size, search, resource, resourceId, uriInfo);
     }
 
 }

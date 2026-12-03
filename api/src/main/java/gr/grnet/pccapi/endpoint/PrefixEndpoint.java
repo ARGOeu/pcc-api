@@ -1,6 +1,7 @@
 package gr.grnet.pccapi.endpoint;
 
 import gr.grnet.pccapi.dto.InformativeResponse;
+import gr.grnet.pccapi.dto.member.MemberResponse;
 import gr.grnet.pccapi.dto.pagination.PageResource;
 import gr.grnet.pccapi.dto.prefix.PartialPrefixDto;
 import gr.grnet.pccapi.dto.prefix.PrefixRequestDto;
@@ -9,6 +10,7 @@ import gr.grnet.pccapi.dto.statistic.StatisticsDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsRequestDto;
 import gr.grnet.pccapi.enums.resources.PrefixResource;
 import gr.grnet.pccapi.enums.resources.ProviderResource;
+import gr.grnet.pccapi.service.MemberService;
 import gr.grnet.pccapi.service.PrefixService;
 import gr.grnet.pccapi.service.StatisticsService;
 import io.quarkus.security.Authenticated;
@@ -59,6 +61,9 @@ public class PrefixEndpoint {
 
     @Inject
     StatisticsService statisticsService;
+
+    @Inject
+    MemberService memberService;
 
     @Operation(summary = "Create prefix",
             description = "Creates a new prefix in the PID Central Catalogue and associates it with the specified provider.")
@@ -621,6 +626,88 @@ public class PrefixEndpoint {
     return Response.ok(statisticsService.setPrefixStatistics(id,prefixId, statisticsRequestDto)).build();
   }
 
+    @Operation(
+            summary = "Get Prefix members",
+            description = "Retrieves the members and their assigned roles for the specified Prefix."
+    )
+    @APIResponse(
+            responseCode = "200",
+            description = "Prefix members retrieved.",
+            content = @Content(schema = @Schema(
+                    type = SchemaType.OBJECT,
+                    implementation = PageableMembers.class)))
+    @APIResponse(
+            responseCode = "401",
+            description = "User has not been authenticated.",
+            content = @Content(schema = @Schema(
+                    type = SchemaType.OBJECT,
+                    implementation = InformativeResponse.class)))
+    @APIResponse(
+            responseCode = "403",
+            description = "Not permitted.",
+            content = @Content(schema = @Schema(
+                    type = SchemaType.OBJECT,
+                    implementation = InformativeResponse.class)))
+    @APIResponse(
+            responseCode = "404",
+            description = "Provider or Prefix not found.",
+            content = @Content(schema = @Schema(
+                    type = SchemaType.OBJECT,
+                    implementation = InformativeResponse.class)))
+    @APIResponse(
+            responseCode = "500",
+            description = "Internal Server Error.",
+            content = @Content(schema = @Schema(
+                    implementation = InformativeResponse.class)))
+    @GET
+    @Path("/{prefix-id}/members")
+    @SecuredEndpoint(
+            params = {
+                    @ParamRef(
+                            param = "id",
+                            type = ParamType.PATH,
+                            referTo = ProviderResource.class
+                    ),
+                    @ParamRef(
+                            param = "prefix-id",
+                            type = ParamType.PATH,
+                            referTo = PrefixResource.class
+                    )
+            }
+    )
+    public Response getMembers(
+            @Parameter(description = "The unique identifier of the Provider.")
+            @PathParam("id")
+            Integer id,
+            @Parameter(description = "The unique identifier of the Prefix.")
+            @PathParam("prefix-id")
+            Integer prefixId,
+            @Parameter(name = "search", in = QUERY,
+                    description = "Search members by name or email.")
+            @QueryParam("search")
+            String search,
+            @Parameter(name = "page", in = QUERY,
+                    description = "Page number. Must be >= 1.")
+            @DefaultValue("1")
+            @Min(value = 1, message = "Page number must be >= 1.")
+            @QueryParam("page")
+            int page,
+            @Parameter(name = "size", in = QUERY,
+                    description = "Page size.")
+            @DefaultValue("10")
+            @Min(value = 1, message = "Page size must be between 1 and 100.")
+            @Max(value = 100, message = "Page size must be between 1 and 100.")
+            @QueryParam("size")
+            int size,
+            @Context UriInfo uriInfo) {
+
+        var prefix = PrefixResource.PREFIX.resourceName();
+
+        var response = memberService.getMembers(prefix, String.valueOf(prefixId), search, page - 1, size, uriInfo);
+
+        return Response.ok(response).build();
+    }
+
     public static class PageableObjects extends PageResource<PrefixResponseDto> {
 
         private List<PrefixResponseDto> content;
@@ -632,6 +719,20 @@ public class PrefixEndpoint {
 
         @Override
         public void setContent(List<PrefixResponseDto> content) {
+            this.content = content;
+        }
+    }
+    public static class PageableMembers extends PageResource<MemberResponse> {
+
+        private List<MemberResponse> content;
+
+        @Override
+        public List<MemberResponse> getContent() {
+            return content;
+        }
+
+        @Override
+        public void setContent(List<MemberResponse> content) {
             this.content = content;
         }
     }
