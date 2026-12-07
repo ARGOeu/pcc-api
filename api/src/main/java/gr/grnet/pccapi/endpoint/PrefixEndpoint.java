@@ -6,6 +6,7 @@ import gr.grnet.pccapi.dto.pagination.PageResource;
 import gr.grnet.pccapi.dto.prefix.PartialPrefixDto;
 import gr.grnet.pccapi.dto.prefix.PrefixRequestDto;
 import gr.grnet.pccapi.dto.prefix.PrefixResponseDto;
+import gr.grnet.pccapi.dto.prefix.PrefixSummaryDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsRequestDto;
 import gr.grnet.pccapi.enums.resources.PrefixResource;
@@ -169,7 +170,7 @@ public class PrefixEndpoint {
             @PathParam("prefix-id") int prefixId,
             @Valid PrefixRequestDto prefixRequestDto) {
 
-        return Response.ok(prefixService.update(prefixRequestDto, id,prefixId)).build();
+        return Response.ok(prefixService.update(prefixRequestDto, id, prefixId)).build();
     }
 
     @Operation(summary = "Get prefixes",
@@ -245,7 +246,7 @@ public class PrefixEndpoint {
             int size,
             @Context UriInfo uriInfo) {
 
-        var prefixes = prefixService.fetchByProviderByPageAndSize(id,search, provider, domain, contractType,page - 1, size, uriInfo);
+        var prefixes = prefixService.fetchByProviderByPageAndSize(id, search, provider, domain, contractType, page - 1, size, uriInfo);
 
         return Response.ok(prefixes).build();
     }
@@ -300,7 +301,7 @@ public class PrefixEndpoint {
             @PathParam("prefix-id") int prefixId,
             @Valid PartialPrefixDto prefixDto) {
 
-        var prefix = prefixService.patchById(id,prefixId, prefixDto);
+        var prefix = prefixService.patchById(id, prefixId, prefixDto);
 
         return Response.ok(prefix).build();
     }
@@ -355,7 +356,7 @@ public class PrefixEndpoint {
             @PathParam("id") int id,
             @PathParam("prefix-id") Integer prefixId) {
 
-        prefixService.deleteById(id,prefixId);
+        prefixService.deleteById(id, prefixId);
 
         var informativeResponse = new InformativeResponse();
         informativeResponse.code = 200;
@@ -465,7 +466,7 @@ public class PrefixEndpoint {
             @PathParam("id") int id,
             @PathParam("prefix-id") int prefixId) {
 
-        return Response.ok(statisticsService.getPIDCountByPrefixID(id,prefixId)).build();
+        return Response.ok(statisticsService.getPIDCountByPrefixID(id, prefixId)).build();
     }
 
     @Operation(summary = "Get resolvable PID count",
@@ -515,7 +516,7 @@ public class PrefixEndpoint {
             @PathParam("id") int id,
             @PathParam("prefix-id") int prefixId) {
 
-        return Response.ok(statisticsService.getResolvablePIDCountByPrefixID(id,prefixId)).build();
+        return Response.ok(statisticsService.getResolvablePIDCountByPrefixID(id, prefixId)).build();
     }
 
     @Operation(summary = "Get prefix statistic",
@@ -569,8 +570,8 @@ public class PrefixEndpoint {
             @PathParam("id") int id,
             @PathParam("prefix-id") int prefixId) {
 
-    return Response.ok(statisticsService.getPrefixStatisticsByID(id,prefixId)).build();
-  }
+        return Response.ok(statisticsService.getPrefixStatisticsByID(id, prefixId)).build();
+    }
 
     @Operation(summary = "Set prefix statistic",
             description = "Saves statistical information for the specified prefix using the provided statistics data.")
@@ -623,8 +624,8 @@ public class PrefixEndpoint {
             @PathParam("prefix-id") int prefixId,
             StatisticsRequestDto statisticsRequestDto) {
 
-    return Response.ok(statisticsService.setPrefixStatistics(id,prefixId, statisticsRequestDto)).build();
-  }
+        return Response.ok(statisticsService.setPrefixStatistics(id, prefixId, statisticsRequestDto)).build();
+    }
 
     @Operation(
             summary = "Get Prefix members",
@@ -722,6 +723,7 @@ public class PrefixEndpoint {
             this.content = content;
         }
     }
+
     public static class PageableMembers extends PageResource<MemberResponse> {
 
         private List<MemberResponse> content;

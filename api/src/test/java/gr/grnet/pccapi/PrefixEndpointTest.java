@@ -12,6 +12,7 @@ import gr.grnet.pccapi.dto.pagination.PageResource;
 import gr.grnet.pccapi.dto.prefix.PartialPrefixDto;
 import gr.grnet.pccapi.dto.prefix.PrefixRequestDto;
 import gr.grnet.pccapi.dto.prefix.PrefixResponseDto;
+import gr.grnet.pccapi.dto.prefix.PrefixSummaryDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsDto;
 import gr.grnet.pccapi.dto.statistic.StatisticsRequestDto;
 import gr.grnet.pccapi.endpoint.PrefixEndpoint;
@@ -788,7 +789,6 @@ public class PrefixEndpointTest extends KeycloakTest {
     assertEquals(request.unresolvableCount, response.unresolvableCount);
     assertEquals(request.uncheckedCount, response.uncheckedCount);
   }
-
   // ---------------------------------------------------------------------------
   // HELPERS
   // ---------------------------------------------------------------------------
@@ -829,5 +829,6 @@ public class PrefixEndpointTest extends KeycloakTest {
             .header("Authorization", "Bearer " + providerAdminToken)
             .pathParam("id", 1);
   }
+
 
 }
